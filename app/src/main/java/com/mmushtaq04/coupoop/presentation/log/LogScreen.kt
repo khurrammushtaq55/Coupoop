@@ -196,6 +196,7 @@ fun LogScreen(
                             displayName = user?.displayName
                         ) { success, msg ->
                             if (success) {
+                                com.mmushtaq04.coupoop.data.notification.InactivityScheduler.scheduleInactivityReminder(ctx.applicationContext)
                                 selectedBristol.value = null
                                 selectedColor.value = null
                                 selectedMood.value = null

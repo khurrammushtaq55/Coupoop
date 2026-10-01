@@ -56,6 +56,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.konfetti.compose)
     implementation(libs.coil.compose)
+    implementation(libs.androidx.work.runtime.ktx)
     // Firebase BOM and KTX libraries
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth.ktx)

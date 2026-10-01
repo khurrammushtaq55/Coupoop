@@ -25,11 +25,19 @@ fun CoupoopApp() {
     var shouldRequestUsernameAfterSignIn by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
+        com.mmushtaq04.coupoop.data.notification.NotificationHelper.createNotificationChannels(context.applicationContext)
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
         }
         AuthManager.addAuthStateListener(listener)
         onDispose { AuthManager.removeAuthStateListener(listener) }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(currentUser) {
+        if (currentUser != null) {
+            com.mmushtaq04.coupoop.data.firebase.FcmManager.registerTokenForCurrentUser()
+            com.mmushtaq04.coupoop.data.notification.InactivityScheduler.scheduleInactivityReminder(context.applicationContext)
+        }
     }
 
     CoupoopTheme(themeMode = themeMode) {

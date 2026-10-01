@@ -54,6 +54,15 @@
                 android:resource="@xml/quick_log_widget_info" />
         </receiver>
 
+        <!-- Firebase Cloud Messaging service -->
+        <service
+            android:name=".data.firebase.CoupoopMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
     </application>
 
 </manifest>

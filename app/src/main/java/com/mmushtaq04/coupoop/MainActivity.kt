@@ -52,8 +52,10 @@ class MainActivity : ComponentActivity() {
                         userId = user.uid,
                         note = "Widget quick-log",
                         displayName = user.displayName
-                    ) { _, _ ->
-                        // no-op; UI will reflect logs when app opens
+                    ) { success, _ ->
+                        if (success) {
+                            com.mmushtaq04.coupoop.data.notification.InactivityScheduler.scheduleInactivityReminder(applicationContext)
+                        }
                     }
                 }
             }

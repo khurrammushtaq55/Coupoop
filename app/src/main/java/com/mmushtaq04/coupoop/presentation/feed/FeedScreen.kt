@@ -107,6 +107,28 @@ fun FeedScreen(
     val ctx = LocalContext.current
     var showPremiumPrompt by remember { mutableStateOf(false) }
 
+    val notificationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            Log.d("FeedScreen", "POST_NOTIFICATIONS permission granted")
+        } else {
+            Log.w("FeedScreen", "POST_NOTIFICATIONS permission denied")
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (!isPreview && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                    ctx,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     LaunchedEffect(userId) {
         if (userId != null && !PremiumManager.isPremium(ctx) && PrefsManager.shouldShowPremiumPrompt(ctx)) {
             showPremiumPrompt = true
