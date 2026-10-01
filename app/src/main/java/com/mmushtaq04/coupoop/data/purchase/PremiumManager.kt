@@ -2,12 +2,13 @@ package com.mmushtaq04.coupoop.data.purchase
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
-import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
@@ -27,19 +28,24 @@ object PremiumManager {
         appContext = context.applicationContext
         if (billingClient != null) return
         billingClient = BillingClient.newBuilder(context)
-            .setListener { _, purchases ->
-                val userId = AuthManager.currentUser()?.uid ?: return@setListener
-                val hasPurchase = purchases?.any { it.purchaseState == Purchase.PurchaseState.PURCHASED } == true
-                if (hasPurchase) {
-                    grantPremium(userId)
+            .setListener { billingResult, purchases ->
+                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
+                    processPurchases(purchases)
                 }
             }
-            .enablePendingPurchases()
+            .enablePendingPurchases(
+                PendingPurchasesParams.newBuilder()
+                    .enableOneTimeProducts()
+                    .build()
+            )
             .build()
 
         billingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 clientReady = billingResult.responseCode == BillingClient.BillingResponseCode.OK
+                if (clientReady) {
+                    appContext?.let { syncWithGooglePlay(it) }
+                }
             }
 
             override fun onBillingServiceDisconnected() {
@@ -55,6 +61,28 @@ object PremiumManager {
 
     fun isPremium(context: Context): Boolean {
         return PrefsManager.isPremium(context)
+    }
+
+    private fun processPurchases(purchases: List<Purchase>) {
+        val userId = AuthManager.currentUser()?.uid ?: return
+        for (purchase in purchases) {
+            if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                if (!purchase.isAcknowledged) {
+                    val ackParams = AcknowledgePurchaseParams.newBuilder()
+                        .setPurchaseToken(purchase.purchaseToken)
+                        .build()
+                    billingClient?.acknowledgePurchase(ackParams) { ackResult ->
+                        if (ackResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                            grantPremium(userId)
+                        } else {
+                            Log.e("PremiumManager", "Failed to acknowledge purchase: ${ackResult.debugMessage}")
+                        }
+                    }
+                } else {
+                    grantPremium(userId)
+                }
+            }
+        }
     }
 
     fun syncWithGooglePlay(context: Context, onResult: (Boolean, String?) -> Unit = { _, _ -> }) {
@@ -77,7 +105,11 @@ object PremiumManager {
                 return@queryPurchasesAsync
             }
             val hasPremium = purchases.any { it.purchaseState == Purchase.PurchaseState.PURCHASED }
-            PrefsManager.setPremium(context, hasPremium)
+            if (hasPremium) {
+                processPurchases(purchases)
+            } else {
+                PrefsManager.setPremium(context, false)
+            }
             FirestoreRepository.userDoc(userId)
                 .set(mapOf("premium" to hasPremium), SetOptions.merge())
                 .addOnSuccessListener { onResult(true, null) }
@@ -113,13 +145,14 @@ object PremiumManager {
             )
             .build()
 
-        client.queryProductDetailsAsync(queryParams) { result, productDetails ->
-            if (result.responseCode != BillingClient.BillingResponseCode.OK || productDetails.isEmpty()) {
+        client.queryProductDetailsAsync(queryParams) { result, productDetailsResult ->
+            val productDetailsList = productDetailsResult.productDetailsList
+            if (result.responseCode != BillingClient.BillingResponseCode.OK || productDetailsList.isEmpty()) {
                 onResult(false, result.debugMessage)
                 return@queryProductDetailsAsync
             }
 
-            val product = productDetails.firstOrNull() ?: run {
+            val product = productDetailsList.firstOrNull() ?: run {
                 onResult(false, "Premium product not found")
                 return@queryProductDetailsAsync
             }

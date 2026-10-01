@@ -1,6 +1,6 @@
 [versions]
 agp = "9.2.1"
-billingKtx = "7.0.0"
+billingKtx = "8.0.0"
 kotlin = "2.4.20"
 googleServicesPlugin = "4.5.0"
 
