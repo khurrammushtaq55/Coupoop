@@ -107,6 +107,7 @@
     <string name="premium_dialog_upgrade">Обновить</string>
     <string name="premium_dialog_later">Позже</string>
     <string name="widget_description">Быстрый вход в лог с главного экрана</string>
+    <string name="minimal_widget_description">Минималистичная кнопка быстрой отметки для главного экрана</string>
     <string name="tap_to_log">Нажмите, чтобы записать</string>
     <string name="widget_log_note">Быстрая запись из виджета</string>
     <string name="fact_title">💡 Факт о какашках</string>
