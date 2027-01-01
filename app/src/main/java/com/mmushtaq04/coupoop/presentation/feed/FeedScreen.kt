@@ -340,7 +340,8 @@ fun FeedScreen(
                             successOverlayMessage.value = msg
                             showSuccessOverlay.value = true
                         },
-                        status = status
+                        status = status,
+                        onJoined = { refreshTrigger++ }
                     )
                 } else {
                     ActivityScreen(

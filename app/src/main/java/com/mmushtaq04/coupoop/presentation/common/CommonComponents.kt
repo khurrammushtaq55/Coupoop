@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -14,8 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mmushtaq04.coupoop.ui.theme.LightChipBg
-import com.mmushtaq04.coupoop.ui.theme.LightCoralDark
 
 @Composable
 fun CoupoopTopBar(
@@ -27,28 +26,33 @@ fun CoupoopTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(top = 8.dp, start = 20.dp, end = 20.dp, bottom = 8.dp),
+            .padding(top = 12.dp, start = 20.dp, end = 20.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,
-            color = LightCoralDark
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold
         )
         if (onActionClick != null) {
             Surface(
                 onClick = onActionClick,
-                shape = RoundedCornerShape(12.dp),
-                color = LightChipBg,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                 ),
-                modifier = Modifier.size(38.dp)
+                modifier = Modifier.size(42.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(text = actionIcon, fontSize = 18.sp, color = LightCoralDark)
+                    Text(
+                        text = actionIcon,
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -74,7 +78,7 @@ fun SuccessOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.4f))
+                .background(Color.Black.copy(alpha = 0.45f))
                 .clickable(enabled = false) {},
             contentAlignment = Alignment.Center
         ) {
@@ -82,23 +86,23 @@ fun SuccessOverlay(
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 8.dp,
-                shadowElevation = 12.dp,
-                modifier = Modifier.padding(40.dp)
+                shadowElevation = 16.dp,
+                modifier = Modifier.padding(36.dp)
             ) {
                 Column(
-                    modifier = Modifier.padding(32.dp),
+                    modifier = Modifier.padding(28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
                         text = "💩",
-                        fontSize = 80.sp,
+                        fontSize = 76.sp,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
                     Text(
                         text = message,
                         style = MaterialTheme.typography.headlineSmall,
-                        color = LightCoralDark,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center
                     )
