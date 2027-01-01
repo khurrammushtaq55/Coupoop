@@ -29,6 +29,7 @@ import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import com.google.firebase.Timestamp
 import com.mmushtaq04.coupoop.R
+import com.mmushtaq04.coupoop.presentation.pairing.PendingInviteCard
 import com.mmushtaq04.coupoop.data.firebase.LoggingManager
 import com.mmushtaq04.coupoop.data.storage.StorageManager
 import com.mmushtaq04.coupoop.presentation.feed.BristolTypePicker
@@ -61,8 +62,13 @@ fun LogScreen(
     lastLoggedTs: Timestamp?,
     celebrationVisible: Boolean,
     onSuccess: (String) -> Unit,
-    status: MutableState<String?>
+    status: MutableState<String?>,
+    onJoined: () -> Unit = {}
 ) {
+    var saving by remember { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val failedMsg = stringResource(R.string.log_failed)
+    val queuedMsg = stringResource(R.string.log_queued)
     val selectedBristol = remember { mutableStateOf<Int?>(null) }
     val selectedColor = remember { mutableStateOf<String?>(null) }
     val selectedMood = remember { mutableStateOf<String?>(null) }
@@ -106,6 +112,29 @@ fun LogScreen(
     }
     val randomFactRes = remember { facts.random() }
 
+    status.value?.let { message ->
+        LaunchedEffect(message) {
+            snackbar.showSnackbar(message)
+            status.value = null
+        }
+    }
+
+    // Offline, Firestore queues the write and only calls back after it syncs.
+    LaunchedEffect(saving) {
+        if (saving) {
+            kotlinx.coroutines.delay(8000)
+            selectedBristol.value = null
+            selectedColor.value = null
+            selectedMood.value = null
+            selectedVolume.value = null
+            selectedConditions.value = emptySet()
+            selectedImageUri.value = null
+            status.value = queuedMsg
+            saving = false
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -119,6 +148,8 @@ fun LogScreen(
             )
 
             CelebrationBanner(visible = celebrationVisible)
+
+            pairingId?.let { PendingInviteCard(it, onJoined) }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -182,6 +213,9 @@ fun LogScreen(
                 onClick = {
                     val pid = pairingId ?: return@Button
                     val uid = userId ?: return@Button
+                    if (saving) return@Button
+                    saving = true
+                    status.value = null
 
                     val onComplete: (String?) -> Unit = { photoUrl ->
                         LoggingManager.addLog(
@@ -195,6 +229,7 @@ fun LogScreen(
                             photoUrl = photoUrl,
                             displayName = user?.displayName
                         ) { success, msg ->
+                            saving = false
                             if (success) {
                                 com.mmushtaq04.coupoop.data.notification.InactivityScheduler.scheduleInactivityReminder(ctx.applicationContext)
                                 selectedBristol.value = null
@@ -204,12 +239,11 @@ fun LogScreen(
                                 selectedConditions.value = emptySet()
                                 selectedImageUri.value = null
                                 val successMsg = ctx.getString(successMessages.random())
-                                status.value = successMsg
                                 Log.d("Coupoop", "Log added successfully: $successMsg")
                                 onSuccess(successMsg)
                             } else {
                                 Log.e("Coupoop", "Failed to add log: $msg")
-                                status.value = msg
+                                status.value = failedMsg
                             }
                         }
                     }
@@ -235,10 +269,13 @@ fun LogScreen(
 //                    */
                     onComplete(null)
                 },
+                enabled = !saving,
                 modifier = Modifier.fillMaxWidth(),
                 shape = CircleShape
             ) {
-                Text(stringResource(R.string.log_poop), style = MaterialTheme.typography.labelLarge)
+                if (saving) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else Text(stringResource(R.string.log_poop), style = MaterialTheme.typography.labelLarge)
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -258,5 +295,7 @@ fun LogScreen(
             
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+    SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }

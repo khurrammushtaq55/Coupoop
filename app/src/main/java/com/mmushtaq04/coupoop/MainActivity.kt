@@ -19,14 +19,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        AdMobManager.initialize(this)
         PremiumManager.initialize(this)
+        AdMobManager.initialize(this)
 
         setContent {
             CoupoopApp()
         }
 
-        AdMobManager.scheduleInterstitial(this)
         handleQuickLogIntent(intent)
     }
 

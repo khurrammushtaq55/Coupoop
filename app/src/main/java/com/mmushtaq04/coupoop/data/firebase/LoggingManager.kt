@@ -25,6 +25,7 @@ object LoggingManager {
             "userId" to userId,
             "displayName" to displayName,
             "timestamp" to Timestamp.now(),
+            "tzOffsetMin" to java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60000,
             "bristolType" to bristol,
             "mood" to mood,
             "color" to color,

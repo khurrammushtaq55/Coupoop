@@ -13,14 +13,20 @@ android {
         applicationId = "com.mmushtaq04.coupoop"
         minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
+        }
         release {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-5966317256433132~4400242525"
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-5966317256433132/6315959425\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -63,6 +69,7 @@ dependencies {
     implementation(libs.firebase.firestore.ktx)
     implementation(libs.firebase.storage.ktx)
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.functions)
 
     // Optional Google Sign-In for account recovery
     implementation(libs.play.services.auth)
@@ -76,6 +83,7 @@ dependencies {
 
     // Google Mobile Ads (banner + interstitial)
     implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
 
     // Google Play Billing for premium upgrades
     implementation(libs.billing.ktx)

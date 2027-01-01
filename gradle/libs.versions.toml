@@ -37,6 +37,8 @@ androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 
 billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billingKtx" }
+firebase-functions = { module = "com.google.firebase:firebase-functions" }
+user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version = "3.1.0" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-auth-ktx = { module = "com.google.firebase:firebase-auth-ktx" }
 firebase-firestore-ktx = { module = "com.google.firebase:firebase-firestore-ktx" }

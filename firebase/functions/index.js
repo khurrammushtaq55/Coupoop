@@ -1,6 +1,9 @@
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { onCall } = require('firebase-functions/v2/https');
+const { nextStreak } = require('./streak');
+const invites = require('./invites');
 const { initializeApp } = require('firebase-admin/app');
-const { getFirestore, Timestamp } = require('firebase-admin/firestore');
+const { getFirestore, Timestamp, FieldValue } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 
 initializeApp();
@@ -13,6 +16,9 @@ const db = getFirestore(DATABASE_ID);
 
 // Configuration: sync window in minutes
 const SYNC_WINDOW_MINUTES = 30;
+
+exports.createInvite = onCall((req) => invites.createInvite(db, req));
+exports.joinPairing = onCall((req) => invites.joinPairing(db, req));
 
 exports.onLogCreate = onDocumentCreated(
   { document: 'pairings/{pairingId}/logs/{logId}', database: DATABASE_ID },
@@ -69,7 +75,18 @@ exports.onLogCreate = onDocumentCreated(
       // chunk if needed; sendMulticast supports up to 500 tokens
       const uniqueTokens = Array.from(new Set(tokens));
       try {
-        await getMessaging().sendMulticast({ tokens: uniqueTokens, ...notification });
+        const res = await getMessaging().sendEachForMulticast({
+          tokens: uniqueTokens.slice(0, 500), ...notification
+        });
+        // Drop tokens FCM says are dead, so they don't pile up.
+        const dead = uniqueTokens.filter((_, i) =>
+          res.responses[i]?.error?.code === 'messaging/registration-token-not-registered');
+        if (dead.length) {
+          await Promise.all(memberIds.filter((m) => m !== userId).map((m) =>
+            db.collection('users').doc(m).set(
+              { fcmTokens: FieldValue.arrayRemove(...dead) }, { merge: true })));
+        }
+        if (res.failureCount) console.warn(`push failures: ${res.failureCount}`);
       } catch (e) {
         console.error('Failed to send notifications', e);
       }
@@ -102,35 +119,10 @@ exports.onLogCreate = onDocumentCreated(
       const streakRef = pairingRef.collection('streaks').doc('sync');
       await db.runTransaction(async (tx) => {
         const sSnap = await tx.get(streakRef);
-        const now = Timestamp.now();
-        if (!sSnap.exists) {
-          tx.set(streakRef, {
-            currentStreak: 1,
-            longestStreak: 1,
-            lastSyncMomentAt: now
-          });
-        } else {
-          const s = sSnap.data();
-          // Simple heuristic: if lastSyncMomentAt exists and is within 48 hours, increment; else reset to 1
-          const last = s.lastSyncMomentAt ? s.lastSyncMomentAt.toDate() : null;
-          let current = s.currentStreak || 0;
-          let longest = s.longestStreak || 0;
-          if (last) {
-            const hoursSince = Math.abs(now.toDate().getTime() - last.getTime()) / (1000 * 60 * 60);
-            if (hoursSince <= 48) {
-              current = current + 1;
-            } else {
-              current = 1;
-            }
-          } else {
-            current = 1;
-          }
-          longest = Math.max(longest, current);
-          tx.update(streakRef, {
-            currentStreak: current,
-            longestStreak: longest,
-            lastSyncMomentAt: now
-          });
+        const update = nextStreak(
+          sSnap.exists ? sSnap.data() : null, new Date(), log.tzOffsetMin);
+        if (update) {
+          tx.set(streakRef, { ...update, lastSyncMomentAt: Timestamp.now() }, { merge: true });
         }
       });
 

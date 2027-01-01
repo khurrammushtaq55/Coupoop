@@ -1,5 +1,8 @@
 package com.mmushtaq04.coupoop.presentation.settings
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.mmushtaq04.coupoop.presentation.pairing.PendingInviteCard
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -76,10 +79,19 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            pairingId?.let { PendingInviteCard(it, onJoined = onLeftPairing) }
+
+            if (AdMobManager.privacyOptionsRequired) {
+                TextButton(onClick = {
+                    (context as? android.app.Activity)?.let { AdMobManager.showPrivacyOptions(it) }
+                }) { Text(stringResource(R.string.ad_privacy_choices)) }
+            }
 
             Text(
                 stringResource(R.string.theme),

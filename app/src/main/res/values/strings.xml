@@ -137,4 +137,9 @@
     <string name="fact_10">The word "poop" comes from the Middle English word "poupen," which meant to make a piping sound! 🎺</string>
     <string name="fact_11">Hippos use their tails like windshield wipers to spray their poop and mark their territory! 🦛</string>
     <string name="fact_12">Your gut contains about 100 trillion bacteria, which is more than the number of stars in the Milky Way! 🌌</string>
+    <string name="retry">Retry</string>
+    <string name="have_partner_code">Have your partner’s code?</string>
+    <string name="log_failed">Couldn’t save your log. Try again.</string>
+    <string name="log_queued">Saved on this phone. It will sync when you’re online.</string>
+    <string name="ad_privacy_choices">Ad privacy choices</string>
 </resources>

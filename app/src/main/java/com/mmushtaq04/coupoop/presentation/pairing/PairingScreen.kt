@@ -148,7 +148,7 @@ fun PairingScreen(onPaired: () -> Unit = {}, onSettingsClick: () -> Unit = {}) {
                         currentInvite = currentInvite.value,
                         onCreateClick = {
                             status.value = creatingPairingMsg
-                            PairingManager.createPairing(user?.uid.orEmpty()) { success, invite, message ->
+                            PairingManager.createInvite { success, invite, message ->
                                 if (success) {
                                     currentInvite.value = invite
                                     status.value = null
@@ -165,7 +165,7 @@ fun PairingScreen(onPaired: () -> Unit = {}, onSettingsClick: () -> Unit = {}) {
                         onCodeChange = { joinCode.value = it },
                         onJoinClick = {
                             status.value = joiningPairingMsg
-                            PairingManager.acceptPairingByCode(joinCode.value, user?.uid.orEmpty()) { success, message ->
+                            PairingManager.acceptPairingByCode(joinCode.value) { success, message ->
                                 if (success) {
                                     status.value = joinedPairingMsg
                                     onPaired()
