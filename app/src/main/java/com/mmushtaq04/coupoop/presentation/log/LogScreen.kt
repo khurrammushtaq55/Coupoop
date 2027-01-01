@@ -1,8 +1,18 @@
 package com.mmushtaq04.coupoop.presentation.log
 
+import android.text.format.DateUtils
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import com.mmushtaq04.coupoop.presentation.common.Coral
+import com.mmushtaq04.coupoop.presentation.common.Mint
+import com.mmushtaq04.coupoop.presentation.common.Sticker
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -15,10 +25,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -46,12 +54,11 @@ import com.mmushtaq04.coupoop.ui.theme.CoupoopTheme
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
-import com.mmushtaq04.coupoop.ui.theme.LightChipBg
 import com.mmushtaq04.coupoop.ui.theme.LightCoral
-import com.mmushtaq04.coupoop.ui.theme.LightCoralDark
 import com.google.firebase.auth.FirebaseUser
 import android.util.Log
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogScreen(
     user: FirebaseUser?,
@@ -59,22 +66,20 @@ fun LogScreen(
     pairingId: String?,
     currentStreak: Int,
     weeklyCount: Int,
-    lastLoggedTs: Timestamp?,
+    logs: List<Map<String, Any>>,
     celebrationVisible: Boolean,
     onSuccess: (String) -> Unit,
     status: MutableState<String?>,
     onJoined: () -> Unit = {}
 ) {
-    var saving by remember { mutableStateOf(false) }
+    var openLogId by remember { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val failedMsg = stringResource(R.string.log_failed)
-    val queuedMsg = stringResource(R.string.log_queued)
     val selectedBristol = remember { mutableStateOf<Int?>(null) }
     val selectedColor = remember { mutableStateOf<String?>(null) }
     val selectedMood = remember { mutableStateOf<String?>(null) }
     val selectedVolume = remember { mutableStateOf<String?>(null) }
     val selectedConditions = remember { mutableStateOf<Set<String>>(emptySet()) }
-    val selectedImageUri = remember { mutableStateOf<android.net.Uri?>(null) }
     
     val ctx = LocalContext.current
     val successMessages = listOf(
@@ -85,32 +90,7 @@ fun LogScreen(
         R.string.logged_success_5,
         R.string.logged_success_6
     )
-//    val uploadingPhotoMsg = stringResource(R.string.uploading_photo)
-
-//    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-//        if (uri != null) selectedImageUri.value = uri
-//    }
-//
-//    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success -> }
-//    var tempImageUri by remember { mutableStateOf<android.net.Uri?>(null) }
-
-    val facts = remember {
-        listOf(
-            R.string.fact_1,
-            R.string.fact_2,
-            R.string.fact_3,
-            R.string.fact_4,
-            R.string.fact_5,
-            R.string.fact_6,
-            R.string.fact_7,
-            R.string.fact_8,
-            R.string.fact_9,
-            R.string.fact_10,
-            R.string.fact_11,
-            R.string.fact_12
-        )
-    }
-    val randomFactRes = remember { facts.random() }
+    val haptics = LocalHapticFeedback.current
 
     status.value?.let { message ->
         LaunchedEffect(message) {
@@ -119,183 +99,160 @@ fun LogScreen(
         }
     }
 
-    // Offline, Firestore queues the write and only calls back after it syncs.
-    LaunchedEffect(saving) {
-        if (saving) {
-            kotlinx.coroutines.delay(8000)
-            selectedBristol.value = null
-            selectedColor.value = null
-            selectedMood.value = null
-            selectedVolume.value = null
-            selectedConditions.value = emptySet()
-            selectedImageUri.value = null
-            status.value = queuedMsg
-            saving = false
+    val mine = logs.firstOrNull { it["userId"] == userId }
+    val partner = logs.firstOrNull { it["userId"] != userId }
+    fun today(log: Map<String, Any>?) =
+        (log?.get("timestamp") as? Timestamp)?.let { DateUtils.isToday(it.toDate().time) } == true
+    fun ago(log: Map<String, Any>?) = (log?.get("timestamp") as? Timestamp)?.let {
+        DateUtils.getRelativeTimeSpanString(
+            it.toDate().time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
+        ).toString()
+    }
+    val partnerName = partner?.get("displayName") as? String ?: stringResource(R.string.partner)
+    val headline = when {
+        today(mine) && today(partner) -> stringResource(R.string.home_both)
+        today(partner) -> stringResource(R.string.home_partner_first, partnerName)
+        today(mine) -> stringResource(R.string.home_you_first, partnerName)
+        else -> stringResource(R.string.home_quiet)
+    }
+
+    fun clearSelections() {
+        selectedBristol.value = null
+        selectedColor.value = null
+        selectedMood.value = null
+        selectedVolume.value = null
+        selectedConditions.value = emptySet()
+    }
+
+    fun logNow() {
+        val pid = pairingId ?: return
+        val uid = userId ?: return
+        if (openLogId != null) return
+        clearSelections()
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        openLogId = LoggingManager.addLog(
+            pairingId = pid, userId = uid, displayName = user?.displayName
+        ) { success, msg ->
+            if (success) {
+                com.mmushtaq04.coupoop.data.notification.InactivityScheduler
+                    .scheduleInactivityReminder(ctx.applicationContext)
+            } else {
+                Log.e("Coupoop", "Failed to add log: $msg")
+                status.value = failedMsg
+            }
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp)
-    ) {
-        item {
-            StatsStrip(
-                streak = currentStreak,
-                weeklyCount = weeklyCount,
-                lastLoggedTs = lastLoggedTs
+    fun saveDetails() {
+        val pid = pairingId ?: return
+        val id = openLogId ?: return
+        LoggingManager.updateDetails(
+            pid, id,
+            mapOf(
+                "bristolType" to selectedBristol.value,
+                "volume" to selectedVolume.value,
+                "color" to selectedColor.value,
+                "mood" to selectedMood.value,
+                "conditions" to selectedConditions.value.toList().ifEmpty { null }
             )
-
-            CelebrationBanner(visible = celebrationVisible)
-
-            pairingId?.let { PendingInviteCard(it, onJoined) }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            PoopFactCard(factText = stringResource(id = randomFactRes))
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SectionLabel(stringResource(R.string.type_optional))
-            BristolTypePicker(selectedBristol.value) { selectedBristol.value = it }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SectionLabel(stringResource(R.string.volume_optional))
-            VolumePicker(selectedVolume.value) { selectedVolume.value = it }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SectionLabel(stringResource(R.string.color_optional))
-            PoopColorPicker(selectedColor.value) { selectedColor.value = it }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SectionLabel(stringResource(R.string.mood_optional))
-            MoodPicker(selectedMood.value) { selectedMood.value = it }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SectionLabel(stringResource(R.string.conditions_optional))
-            ConditionsPicker(selectedConditions.value) { key ->
-                selectedConditions.value = if (selectedConditions.value.contains(key)) {
-                    selectedConditions.value - key
-                } else {
-                    selectedConditions.value + key
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Photo Logic Phase 2
-//            /*
-//            SectionLabel(stringResource(R.string.picture_optional))
-//            PhotoPicker(
-//                selectedUri = selectedImageUri.value,
-//                onGalleryClick = { galleryLauncher.launch("image/*") },
-//                onCameraClick = {
-//                    val file = File(ctx.cacheDir, "images/${UUID.randomUUID()}.jpg").apply {
-//                        parentFile?.mkdirs()
-//                    }
-//                    val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
-//                    tempImageUri = uri
-//                    selectedImageUri.value = uri
-//                    cameraLauncher.launch(uri)
-//                },
-//                onRemove = { selectedImageUri.value = null }
-//            )
-//
-//            Spacer(modifier = Modifier.height(24.dp)) */
-
-
-            Button(
-                onClick = {
-                    val pid = pairingId ?: return@Button
-                    val uid = userId ?: return@Button
-                    if (saving) return@Button
-                    saving = true
-                    status.value = null
-
-                    val onComplete: (String?) -> Unit = { photoUrl ->
-                        LoggingManager.addLog(
-                            pairingId = pid,
-                            userId = uid,
-                            bristol = selectedBristol.value,
-                            mood = selectedMood.value,
-                            color = selectedColor.value,
-                            volume = selectedVolume.value,
-                            conditions = selectedConditions.value.toList().ifEmpty { null },
-                            photoUrl = photoUrl,
-                            displayName = user?.displayName
-                        ) { success, msg ->
-                            saving = false
-                            if (success) {
-                                com.mmushtaq04.coupoop.data.notification.InactivityScheduler.scheduleInactivityReminder(ctx.applicationContext)
-                                selectedBristol.value = null
-                                selectedColor.value = null
-                                selectedMood.value = null
-                                selectedVolume.value = null
-                                selectedConditions.value = emptySet()
-                                selectedImageUri.value = null
-                                val successMsg = ctx.getString(successMessages.random())
-                                Log.d("Coupoop", "Log added successfully: $successMsg")
-                                onSuccess(successMsg)
-                            } else {
-                                Log.e("Coupoop", "Failed to add log: $msg")
-                                status.value = failedMsg
-                            }
-                        }
-                    }
-
-                    // Photo Logic Phase 2
-//
-//                    if (selectedImageUri.value != null) {
-//                        Log.d("Coupoop", "Image selected, starting upload")
-//                        status.value = uploadingPhotoMsg
-//                        StorageManager.uploadPhoto(selectedImageUri.value!!) { ok, url ->
-//                            if (ok) {
-//                                Log.d("Coupoop", "Image uploaded: $url")
-//                                onComplete(url)
-//                            } else {
-//                                Log.e("Coupoop", "Image upload failed: $url")
-//                                status.value = url
-//                            }
-//                        }
-//                    } else {
-//                        Log.d("Coupoop", "No image, adding log directly")
-//                        onComplete(null)
-//                    }
-//                    */
-                    onComplete(null)
-                },
-                enabled = !saving,
-                modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape
-            ) {
-                if (saving) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                } else Text(stringResource(R.string.log_poop), style = MaterialTheme.typography.labelLarge)
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Surface(
-                onClick = {
-                    pairingId?.let { RecapShare.shareWeeklyRecap(ctx, it) }
-                },
-                shape = CircleShape,
-                color = LightChipBg,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Box(modifier = Modifier.padding(12.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.share_recap), style = MaterialTheme.typography.labelLarge, color = LightCoralDark)
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(32.dp))
-        }
+        ) { ok -> if (!ok) status.value = failedMsg }
+        openLogId = null
+        onSuccess(ctx.getString(successMessages.random()))
     }
-    SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Sticker(Modifier.align(Alignment.End), color = Coral) {
+                Text(stringResource(R.string.home_streak, currentStreak), fontWeight = FontWeight.Bold)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PersonCard(stringResource(R.string.you), ago(mine), Mint, Modifier.weight(1f))
+                PersonCard(partnerName, ago(partner), Coral, Modifier.weight(1f))
+            }
+            CelebrationBanner(visible = celebrationVisible)
+            pairingId?.let { PendingInviteCard(it, onJoined) }
+            Text(headline, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Image(
+                painter = painterResource(R.drawable.ic_mascot),
+                contentDescription = null,
+                modifier = Modifier.size(220.dp)
+            )
+        }
+
+        SnackbarHost(snackbar)
+        Sticker(Modifier.fillMaxWidth().height(82.dp), color = Coral, onClick = { logNow() }) {
+            Text(stringResource(R.string.log_poop), style = MaterialTheme.typography.headlineLarge)
+        }
+        Spacer(Modifier.height(10.dp))
+        Sticker(
+            Modifier.fillMaxWidth(),
+            onClick = { pairingId?.let { RecapShare.shareWeeklyRecap(ctx, it) } }
+        ) {
+            Text(stringResource(R.string.our_week, weeklyCount), style = MaterialTheme.typography.labelLarge)
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+
+    if (openLogId != null) {
+        ModalBottomSheet(
+            onDismissRequest = { openLogId = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp)
+            ) {
+                Text(stringResource(R.string.logged_title), style = MaterialTheme.typography.headlineMedium)
+                Spacer(modifier = Modifier.height(12.dp))
+                SectionLabel(stringResource(R.string.type_optional))
+                BristolTypePicker(selectedBristol.value) { selectedBristol.value = it }
+                Spacer(modifier = Modifier.height(16.dp))
+                SectionLabel(stringResource(R.string.volume_optional))
+                VolumePicker(selectedVolume.value) { selectedVolume.value = it }
+                Spacer(modifier = Modifier.height(16.dp))
+                SectionLabel(stringResource(R.string.color_optional))
+                PoopColorPicker(selectedColor.value) { selectedColor.value = it }
+                Spacer(modifier = Modifier.height(16.dp))
+                SectionLabel(stringResource(R.string.mood_optional))
+                MoodPicker(selectedMood.value) { selectedMood.value = it }
+                Spacer(modifier = Modifier.height(16.dp))
+                SectionLabel(stringResource(R.string.conditions_optional))
+                ConditionsPicker(selectedConditions.value) { key ->
+                    selectedConditions.value =
+                        if (key in selectedConditions.value) selectedConditions.value - key
+                        else selectedConditions.value + key
+                }
+                Spacer(modifier = Modifier.height(20.dp))
+                Button(
+                    onClick = { saveDetails() },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = CircleShape
+                ) {
+                    Text(stringResource(R.string.save_log))
+                }
+                TextButton(onClick = { openLogId = null }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.skip))
+                }
+            }
+        }
     }
 }
+
+@Composable
+private fun PersonCard(name: String, lastLog: String?, color: Color, modifier: Modifier) {
+    Sticker(modifier, color = color) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(name, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(lastLog ?: stringResource(R.string.no_log_yet), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+

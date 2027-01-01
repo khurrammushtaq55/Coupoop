@@ -34,7 +34,6 @@ import com.mmushtaq04.coupoop.data.firebase.AuthManager
 import com.mmushtaq04.coupoop.data.firebase.PairingManager
 import com.mmushtaq04.coupoop.presentation.common.CoupoopTopBar
 import com.mmushtaq04.coupoop.ui.theme.CoupoopTheme
-import com.mmushtaq04.coupoop.ui.theme.LightChipBg
 import com.mmushtaq04.coupoop.ui.theme.LightCoral
 import com.mmushtaq04.coupoop.ui.theme.LightCoralDark
 import com.mmushtaq04.coupoop.ui.theme.LightTeal
@@ -265,7 +264,7 @@ fun InviteTicket(code: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(LightChipBg)
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .drawBehind {
                 drawRoundRect(
                     color = LightCoral,

@@ -1,5 +1,9 @@
 package com.mmushtaq04.coupoop.presentation.feed
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -50,7 +54,6 @@ import com.mmushtaq04.coupoop.presentation.log.LogScreen
 import com.mmushtaq04.coupoop.presentation.pairing.PairingScreen
 import com.mmushtaq04.coupoop.presentation.settings.SettingsScreen
 import com.mmushtaq04.coupoop.ui.theme.CoupoopTheme
-import com.mmushtaq04.coupoop.ui.theme.LightChipBg
 import com.mmushtaq04.coupoop.ui.theme.LightCoral
 import com.mmushtaq04.coupoop.ui.theme.LightCoralDark
 import java.io.File
@@ -76,6 +79,7 @@ fun FeedScreen(
     val usernameChecked = remember(shouldCheckUsername) { mutableStateOf(!shouldCheckUsername) }
     val needsUsername = remember(shouldCheckUsername) { mutableStateOf(false) }
 
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val pairingIdState = remember { mutableStateOf(forcedPairingId) }
     val pairingChecked = remember { mutableStateOf(forcedPairingId != null) }
     var refreshTrigger by remember { mutableStateOf(0) }
@@ -270,6 +274,7 @@ fun FeedScreen(
     }
 
     if (showSettings.value) {
+        BackHandler { showSettings.value = false }
         SettingsScreen(
             pairingId = pairingIdState.value,
             onBack = { showSettings.value = false },
@@ -284,7 +289,7 @@ fun FeedScreen(
         return
     }
 
-    var selectedTab by remember { mutableIntStateOf(0) }
+    BackHandler(enabled = selectedTab != 0) { selectedTab = 0 }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -303,23 +308,23 @@ fun FeedScreen(
                         NavigationBarItem(
                             selected = selectedTab == 0,
                             onClick = { selectedTab = 0 },
-                            icon = { Icon(painterResource(R.drawable.ic_poop_fill), contentDescription = null, modifier = Modifier.size(24.dp)) },
-                            label = { Text(stringResource(R.string.log_poop)) },
+                            icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                            label = { Text(stringResource(R.string.tab_home)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = LightCoral,
                                 selectedTextColor = LightCoral,
-                                indicatorColor = LightChipBg
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
                             )
                         )
                         NavigationBarItem(
                             selected = selectedTab == 1,
                             onClick = { selectedTab = 1 },
-                            icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                            label = { Text(stringResource(R.string.recent_activity)) },
+                            icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+                            label = { Text(stringResource(R.string.tab_history)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = LightCoral,
                                 selectedTextColor = LightCoral,
-                                indicatorColor = LightChipBg
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
                             )
                         )
                     }
@@ -334,7 +339,7 @@ fun FeedScreen(
                         pairingId = pairingIdState.value,
                         currentStreak = currentStreak.intValue,
                         weeklyCount = weeklyCount.intValue,
-                        lastLoggedTs = logs.firstOrNull()?.get("timestamp") as? Timestamp,
+                        logs = logs,
                         celebrationVisible = celebration.value,
                         onSuccess = { msg ->
                             successOverlayMessage.value = msg
@@ -456,15 +461,16 @@ fun BristolTypePicker(selected: Int?, onSelect: (Int?) -> Unit) {
             types.drop(4).forEach { (id, data) ->
                 BristolChip(id, data.first, data.second, selected == id) { onSelect(if (selected == id) null else id) }
             }
+            Spacer(modifier = Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-fun BristolChip(id: Int, iconRes: Int, label: String, isSelected: Boolean, onClick: () -> Unit) {
+fun RowScope.BristolChip(id: Int, iconRes: Int, label: String, isSelected: Boolean, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.width(76.dp),
+        modifier = Modifier.weight(1f),
         shape = RoundedCornerShape(14.dp),
         color = if (isSelected) LightCoral else MaterialTheme.colorScheme.surface,
         border = if (isSelected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
@@ -657,7 +663,7 @@ fun RowScope.ConditionChip(iconRes: Int, label: String, isChecked: Boolean, onCl
         onClick = onClick,
         modifier = Modifier.weight(1f),
         shape = RoundedCornerShape(14.dp),
-        color = if (isChecked) LightChipBg else MaterialTheme.colorScheme.surface,
+        color = if (isChecked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, if (isChecked) LightCoral else MaterialTheme.colorScheme.outline)
     ) {
         Column(
@@ -871,7 +877,7 @@ fun LogCard(log: Map<String, Any>, currentUserId: String?, pairingId: String?) {
                             }
                         },
                         shape = RoundedCornerShape(12.dp),
-                        color = if (isMyReaction) LightChipBg else Color.Transparent,
+                        color = if (isMyReaction) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                         border = BorderStroke(1.5.dp, if (isMyReaction) LightCoral else MaterialTheme.colorScheme.outline)
                     ) {
                         Text(emoji, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))

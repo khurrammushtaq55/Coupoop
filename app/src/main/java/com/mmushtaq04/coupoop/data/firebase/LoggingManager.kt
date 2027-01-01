@@ -20,7 +20,7 @@ object LoggingManager {
         note: String? = null,
         displayName: String? = null,
         onResult: (Boolean, String?) -> Unit
-    ) {
+    ): String {
         val payload = hashMapOf<String, Any?>(
             "userId" to userId,
             "displayName" to displayName,
@@ -34,10 +34,19 @@ object LoggingManager {
             "photoUrl" to photoUrl,
             "note" to note
         )
-        db.collection("pairings").document(pairingId)
-            .collection("logs").add(payload)
+        val ref = db.collection("pairings").document(pairingId).collection("logs").document()
+        ref.set(payload)
             .addOnSuccessListener { onResult(true, null) }
             .addOnFailureListener { e -> onResult(false, e.localizedMessage) }
+        return ref.id
+    }
+
+    /** The author can fill in details after logging. */
+    fun updateDetails(pairingId: String, logId: String, details: Map<String, Any?>, onResult: (Boolean) -> Unit) {
+        db.collection("pairings").document(pairingId).collection("logs").document(logId)
+            .update(details)
+            .addOnSuccessListener { onResult(true) }
+            .addOnFailureListener { onResult(false) }
     }
 
     fun listenForLogs(
