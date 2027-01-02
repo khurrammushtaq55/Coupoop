@@ -13,8 +13,8 @@ android {
         applicationId = "com.mmushtaq04.coupoop"
         minSdk = 24
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -27,7 +27,8 @@ android {
         release {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-5966317256433132~4400242525"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-5966317256433132/6315959425\"")
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
