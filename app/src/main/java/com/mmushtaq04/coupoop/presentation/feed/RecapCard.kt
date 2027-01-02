@@ -1,5 +1,11 @@
 package com.mmushtaq04.coupoop.presentation.feed
 
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -35,4 +41,11 @@ fun generateWeeklyRecapBitmap(context: Context, weeklyCount: Int, streakDays: In
     line(context.getString(R.string.recap_streak, streakDays), 850f, 56f, "#2B2320", bold = true)
     line(context.getString(R.string.app_name), 950f, 40f, "#B94A31")
     return bitmap
+}
+
+@ThemePreviews
+@Composable
+private fun RecapCardPreview() = PreviewBox {
+    val bitmap = generateWeeklyRecapBitmap(LocalContext.current, weeklyCount = 17, streakDays = 12)
+    Image(bitmap.asImageBitmap(), contentDescription = null)
 }

@@ -1,5 +1,9 @@
 package com.mmushtaq04.coupoop.presentation.log
 
+import com.mmushtaq04.coupoop.presentation.common.StickerButton
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
+import androidx.compose.runtime.mutableStateOf
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Color
@@ -231,10 +235,10 @@ fun LogScreen(
                         else selectedConditions.value + key
                 }
                 Spacer(modifier = Modifier.height(20.dp))
-                Button(
+                StickerButton(
+                color = Coral,
                     onClick = { saveDetails() },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = CircleShape
                 ) {
                     Text(stringResource(R.string.save_log))
                 }
@@ -256,3 +260,18 @@ private fun PersonCard(name: String, lastLog: String?, color: Color, modifier: M
     }
 }
 
+@ThemePreviews
+@Composable
+private fun HomePreview() = PreviewBox {
+    LogScreen(
+        user = null,
+        userId = "me",
+        pairingId = "pair",
+        currentStreak = 12,
+        weeklyCount = 7,
+        logs = listOf(mapOf("userId" to "partner", "displayName" to "Sara", "timestamp" to Timestamp.now())),
+        celebrationVisible = false,
+        onSuccess = {},
+        status = remember { mutableStateOf<String?>(null) }
+    )
+}

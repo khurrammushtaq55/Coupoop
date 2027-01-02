@@ -1,5 +1,15 @@
 package com.mmushtaq04.coupoop.presentation.settings
 
+import com.mmushtaq04.coupoop.presentation.common.StickerButton
+import com.mmushtaq04.coupoop.presentation.common.Sticker
+import com.mmushtaq04.coupoop.presentation.common.Coral
+import com.mmushtaq04.coupoop.presentation.common.Mint
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
+import com.mmushtaq04.coupoop.R
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.mmushtaq04.coupoop.presentation.pairing.PendingInviteCard
@@ -12,13 +22,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mmushtaq04.coupoop.BuildConfig
-import com.mmushtaq04.coupoop.R
 import com.mmushtaq04.coupoop.PrefsManager
 import com.mmushtaq04.coupoop.data.account.AccountManager
 import com.mmushtaq04.coupoop.data.ads.AdMobManager
@@ -42,7 +50,8 @@ fun SettingsScreen(
     onThemeChanged: (Int) -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    var themeMode by remember { mutableIntStateOf(com.mmushtaq04.coupoop.PrefsManager.getThemeMode(context)) }
+    val inPreview = LocalInspectionMode.current
+    var themeMode by remember { mutableIntStateOf(if (inPreview) 0 else com.mmushtaq04.coupoop.PrefsManager.getThemeMode(context)) }
     var status by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
@@ -112,27 +121,14 @@ fun SettingsScreen(
 
                 themes.forEach { (mode, label) ->
                     val isSelected = themeMode == mode
-                    OutlinedButton(
+                    StickerButton(
+                color = if (isSelected) Mint else Color.White,
                         onClick = {
                             themeMode = mode
                             com.mmushtaq04.coupoop.PrefsManager.setThemeMode(context, mode)
                             onThemeChanged(mode)
                         },
                         modifier = Modifier.weight(1f),
-                        shape = CircleShape,
-                        colors = if (isSelected) {
-                            ButtonDefaults.outlinedButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        } else {
-                            ButtonDefaults.outlinedButtonColors()
-                        },
-                        border = if (isSelected) {
-                            null
-                        } else {
-                            ButtonDefaults.outlinedButtonBorder
-                        }
                     ) {
                         Text(label, style = MaterialTheme.typography.labelMedium)
                     }
@@ -141,13 +137,13 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            val isPremium = PremiumManager.isPremium(context)
-            OutlinedButton(
+            val isPremium = !inPreview && PremiumManager.isPremium(context)
+            StickerButton(
                 onClick = {
                     val activity = context as? androidx.activity.ComponentActivity
                     if (activity == null) {
                         status = context.getString(R.string.premium_flow_activity_required)
-                        return@OutlinedButton
+                        return@StickerButton
                     }
 
                     PremiumManager.launchPurchaseFlow(activity) { success, message ->
@@ -159,26 +155,24 @@ fun SettingsScreen(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape
             ) {
                 Text(if (isPremium) stringResource(R.string.premium_active) else stringResource(R.string.unlock_premium), style = MaterialTheme.typography.labelLarge)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedButton(
+            StickerButton(
                 onClick = onSignOut,
                 modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape
             ) {
                 Text(stringResource(R.string.sign_out), style = MaterialTheme.typography.labelLarge)
             }
 
             if (pairingId != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(
+                StickerButton(
                     onClick = {
-                        val user = AuthManager.currentUser() ?: return@OutlinedButton
+                        val user = AuthManager.currentUser() ?: return@StickerButton
                         val newValue = !muted
                         NotificationPrefsManager.setPairingMuted(
                             user.uid,
@@ -193,7 +187,6 @@ fun SettingsScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = CircleShape
                 ) {
                     Text(
                         if (muted) stringResource(R.string.unmute_notifications) else stringResource(
@@ -210,9 +203,9 @@ fun SettingsScreen(
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(
+                StickerButton(
                     onClick = {
-                        val user = AuthManager.currentUser() ?: return@OutlinedButton
+                        val user = AuthManager.currentUser() ?: return@StickerButton
                         working = true
                         status = leavingPairingMsg
                         PairingManager.leavePairing(pairingId, user.uid) { success, message ->
@@ -225,7 +218,6 @@ fun SettingsScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = CircleShape
                 ) {
                     Text(
                         stringResource(R.string.leave_pairing),
@@ -238,11 +230,11 @@ fun SettingsScreen(
             AdMobManager.BannerAd()
 
             Spacer(modifier = Modifier.height(32.dp))
-            Button(
+            StickerButton(
+                color = Danger,
                 onClick = { showDeleteConfirm = true },
                 modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = Danger)
+
             ) {
                 Text(
                     stringResource(R.string.delete_account),
@@ -295,10 +287,10 @@ fun SettingsScreen(
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun SettingsScreenPreview() {
-    CoupoopTheme {
+    PreviewBox {
         SettingsScreen(
             pairingId = "pair123",
             onBack = {},

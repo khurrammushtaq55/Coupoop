@@ -1,5 +1,16 @@
 package com.mmushtaq04.coupoop.presentation.auth
 
+import com.mmushtaq04.coupoop.presentation.common.StickerButton
+import com.mmushtaq04.coupoop.presentation.common.Sticker
+import com.mmushtaq04.coupoop.presentation.common.Coral
+import com.mmushtaq04.coupoop.presentation.common.Mint
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
+import com.mmushtaq04.coupoop.R
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.runtime.MutableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,14 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mmushtaq04.coupoop.R
 import com.mmushtaq04.coupoop.data.firebase.AuthManager
 import com.mmushtaq04.coupoop.data.firebase.FcmManager
 import com.mmushtaq04.coupoop.ui.theme.CoupoopTheme
@@ -42,8 +51,6 @@ fun LoginScreen(onSignedIn: () -> Unit) {
     val signingInMsg = stringResource(R.string.signing_in)
     val signInSuccessMsg = stringResource(R.string.sign_in_success)
     val signInFailedMsg = stringResource(R.string.sign_in_failed)
-    val googleAuthMsg = stringResource(R.string.google_authenticating)
-    val googleLinkMsg = stringResource(R.string.google_link_success)
     val fcmFailMsg = stringResource(R.string.fcm_reg_failed)
 
     Column(
@@ -55,7 +62,7 @@ fun LoginScreen(onSignedIn: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // 1. 💩 emoji
-        Text("💩", fontSize = 56.sp)
+        Image(painterResource(R.drawable.ic_mascot), contentDescription = null, modifier = Modifier.size(160.dp))
         
         Spacer(modifier = Modifier.height(8.dp))
         
@@ -63,7 +70,7 @@ fun LoginScreen(onSignedIn: () -> Unit) {
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineLarge,
-            color = LightCoralDark
+            color = MaterialTheme.colorScheme.onBackground
         )
         
         Spacer(modifier = Modifier.height(4.dp))
@@ -80,7 +87,8 @@ fun LoginScreen(onSignedIn: () -> Unit) {
         Spacer(modifier = Modifier.height(28.dp))
 
         // 4. Primary Button
-        Button(
+        StickerButton(
+                color = Coral,
             onClick = {
                 status.value = signingInMsg
                 AuthManager.signInAnonymously { success, message ->
@@ -99,7 +107,6 @@ fun LoginScreen(onSignedIn: () -> Unit) {
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge // Using round shape
         ) {
             Text(
                 stringResource(R.string.quick_sign_in),
@@ -119,6 +126,30 @@ fun LoginScreen(onSignedIn: () -> Unit) {
         
         Spacer(modifier = Modifier.height(16.dp))
 
+        if (LocalInspectionMode.current) {
+            StickerButton(onClick = {}, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.sign_in_with_google))
+            }
+        } else {
+            GoogleSignInButton(status, onSignedIn)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        status.value?.let { 
+            Text(
+                it, 
+                textAlign = TextAlign.Center, 
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            ) 
+        }
+    }
+}
+
+@Composable
+private fun GoogleSignInButton(status: MutableState<String?>, onSignedIn: () -> Unit) {
+    val googleAuthMsg = stringResource(R.string.google_authenticating)
+    val googleLinkMsg = stringResource(R.string.google_link_success)
         // 6. Google Sign-In Integration
         val context = androidx.compose.ui.platform.LocalContext.current
         val webClientId = "713853475701-h93q4arti6aiaiukfg9vr6om6ev757d7.apps.googleusercontent.com"
@@ -158,18 +189,13 @@ fun LoginScreen(onSignedIn: () -> Unit) {
             }
         }
 
-        OutlinedButton(
+        StickerButton(
             onClick = {
                 status.value = context.getString(R.string.opening_google_sign_in)
                 launcher.launch(googleSignInClient.signInIntent)
             },
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = Color.White,
-                contentColor = Color(0xFF3C4043)
-            ),
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFDADCE0))
+
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.foundation.Image(
@@ -184,23 +210,12 @@ fun LoginScreen(onSignedIn: () -> Unit) {
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        status.value?.let { 
-            Text(
-                it, 
-                textAlign = TextAlign.Center, 
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            ) 
-        }
-    }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun LoginScreenPreview() {
-    CoupoopTheme {
+    PreviewBox {
         LoginScreen(onSignedIn = {})
     }
 }

@@ -1,5 +1,9 @@
 package com.mmushtaq04.coupoop.presentation.feed
 
+import com.mmushtaq04.coupoop.presentation.common.Sticker
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
+import androidx.compose.foundation.Image
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
@@ -111,24 +115,27 @@ fun FeedScreen(
     val ctx = LocalContext.current
     var showPremiumPrompt by remember { mutableStateOf(false) }
 
-    val notificationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            Log.d("FeedScreen", "POST_NOTIFICATIONS permission granted")
-        } else {
-            Log.w("FeedScreen", "POST_NOTIFICATIONS permission denied")
+    // Not available in the IDE preview.
+    if (!LocalInspectionMode.current) {
+        val notificationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+            contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            if (isGranted) {
+                Log.d("FeedScreen", "POST_NOTIFICATIONS permission granted")
+            } else {
+                Log.w("FeedScreen", "POST_NOTIFICATIONS permission denied")
+            }
         }
-    }
 
-    LaunchedEffect(Unit) {
-        if (!isPreview && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            if (androidx.core.content.ContextCompat.checkSelfPermission(
-                    ctx,
-                    android.Manifest.permission.POST_NOTIFICATIONS
-                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
-            ) {
-                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        LaunchedEffect(Unit) {
+            if (!isPreview && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                if (androidx.core.content.ContextCompat.checkSelfPermission(
+                        ctx,
+                        android.Manifest.permission.POST_NOTIFICATIONS
+                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
             }
         }
     }
@@ -473,7 +480,7 @@ fun RowScope.BristolChip(id: Int, iconRes: Int, label: String, isSelected: Boole
         modifier = Modifier.weight(1f),
         shape = RoundedCornerShape(14.dp),
         color = if (isSelected) LightCoral else MaterialTheme.colorScheme.surface,
-        border = if (isSelected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+        border = if (isSelected) null else BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -535,7 +542,7 @@ fun PoopColorChip(key: String, label: String, color: Color, isSelected: Boolean,
         onClick = onClick,
         shape = CircleShape,
         color = if (isSelected) LightCoral else MaterialTheme.colorScheme.surface,
-        border = if (isSelected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+        border = if (isSelected) null else BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -569,7 +576,7 @@ fun MoodPicker(selected: String?, onSelect: (String?) -> Unit) {
                 modifier = Modifier.size(width = 46.dp, height = 40.dp),
                 shape = RoundedCornerShape(14.dp),
                 color = if (isSelected) LightCoral else MaterialTheme.colorScheme.surface,
-                border = if (isSelected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+                border = if (isSelected) null else BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(emoji, fontSize = 18.sp)
@@ -601,7 +608,7 @@ fun RowScope.VolumeChip(label: String, iconSize: androidx.compose.ui.unit.Dp, is
         modifier = Modifier.weight(1f),
         shape = RoundedCornerShape(14.dp),
         color = if (isSelected) LightCoral else MaterialTheme.colorScheme.surface,
-        border = if (isSelected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+        border = if (isSelected) null else BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier
@@ -664,7 +671,7 @@ fun RowScope.ConditionChip(iconRes: Int, label: String, isChecked: Boolean, onCl
         modifier = Modifier.weight(1f),
         shape = RoundedCornerShape(14.dp),
         color = if (isChecked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, if (isChecked) LightCoral else MaterialTheme.colorScheme.outline)
+        border = BorderStroke(2.5.dp, if (isChecked) LightCoral else MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier
@@ -734,7 +741,7 @@ fun PoopFactCard(factText: String) {
 //                modifier = Modifier.size(64.dp),
 //                shape = RoundedCornerShape(14.dp),
 //                color = MaterialTheme.colorScheme.surface,
-//                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+//                border = BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline)
 //            ) {
 //                Box(contentAlignment = Alignment.Center) {
 //                    Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -746,7 +753,7 @@ fun PoopFactCard(factText: String) {
 //                modifier = Modifier.size(64.dp),
 //                shape = RoundedCornerShape(14.dp),
 //                color = MaterialTheme.colorScheme.surface,
-//                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+//                border = BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline)
 //            ) {
 //                Box(contentAlignment = Alignment.Center) {
 //                    Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -796,13 +803,12 @@ fun CelebrationBanner(visible: Boolean) {
 
 @Composable
 fun LogCard(log: Map<String, Any>, currentUserId: String?, pairingId: String?) {
-    Surface(
+    Sticker(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(2.dp)) {
             val ts = log["timestamp"] as? Timestamp
             val displayName = log["displayName"] as? String
 
@@ -878,7 +884,7 @@ fun LogCard(log: Map<String, Any>, currentUserId: String?, pairingId: String?) {
                         },
                         shape = RoundedCornerShape(12.dp),
                         color = if (isMyReaction) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                        border = BorderStroke(1.5.dp, if (isMyReaction) LightCoral else MaterialTheme.colorScheme.outline)
+                        border = BorderStroke(2.5.dp, if (isMyReaction) LightCoral else MaterialTheme.colorScheme.outline)
                     ) {
                         Text(emoji, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                     }
@@ -894,7 +900,7 @@ fun EmptyState() {
         modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("🫥", fontSize = 36.sp)
+        Image(painterResource(R.drawable.ic_mascot), contentDescription = null, modifier = Modifier.size(140.dp))
         Spacer(modifier = Modifier.height(8.dp))
         Text(stringResource(R.string.no_logs_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -912,10 +918,10 @@ private fun relativeTime(date: Date?): String {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun FeedScreenPreview() {
-    CoupoopTheme {
+    PreviewBox {
         FeedScreen(
             forcedUserId = "preview_user",
             forcedPairingId = "preview_pairing"
@@ -923,10 +929,10 @@ fun FeedScreenPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun LogCardPreview() {
-    CoupoopTheme {
+    PreviewBox {
         LogCard(
             log = mapOf(
                 "displayName" to "Alex",
@@ -943,34 +949,34 @@ fun LogCardPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun BristolTypePickerPreview() {
-    CoupoopTheme {
+    PreviewBox {
         BristolTypePicker(selected = 4, onSelect = {})
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun PoopColorPickerPreview() {
-    CoupoopTheme {
+    PreviewBox {
         PoopColorPicker(selected = "brown", onSelect = {})
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun VolumePickerPreview() {
-    CoupoopTheme {
+    PreviewBox {
         VolumePicker(selected = "huge", onSelect = {})
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun ConditionsPickerPreview() {
-    CoupoopTheme {
+    PreviewBox {
         ConditionsPicker(selected = setOf("burning", "floating"), onToggle = {})
     }
 }
