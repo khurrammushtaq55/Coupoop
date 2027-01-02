@@ -1,5 +1,16 @@
 package com.mmushtaq04.coupoop.presentation.pairing
 
+import android.content.Intent
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.mmushtaq04.coupoop.presentation.common.Ink
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.Sticker
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -43,7 +54,7 @@ fun PendingInviteCard(pairingId: String, onJoined: () -> Unit) {
     if (!waiting) return
 
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        code?.let { InviteTicket(it) }
+        code?.let { CompactInvite(it) }
         error?.let {
             Text(it, color = MaterialTheme.colorScheme.error)
             TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.retry)) }
@@ -67,4 +78,42 @@ fun PendingInviteCard(pairingId: String, onJoined: () -> Unit) {
             )
         }
     }
+}
+
+/** One-row version of the invite code, for Home and Settings. */
+@Composable
+private fun CompactInvite(code: String) {
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    val shareText = stringResource(R.string.share_text, code)
+    val buttonColors = ButtonDefaults.textButtonColors(contentColor = Ink)
+
+    Sticker(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.your_invite_code), style = MaterialTheme.typography.labelSmall)
+                Text(code, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, maxLines = 1)
+            }
+            TextButton(onClick = { clipboard.setText(AnnotatedString(code)) }, colors = buttonColors) {
+                Text(stringResource(R.string.copy))
+            }
+            TextButton(
+                onClick = {
+                    val send = Intent(Intent.ACTION_SEND)
+                        .putExtra(Intent.EXTRA_TEXT, shareText)
+                        .setType("text/plain")
+                    context.startActivity(Intent.createChooser(send, null))
+                },
+                colors = buttonColors
+            ) {
+                Text(stringResource(R.string.share))
+            }
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun CompactInvitePreview() = PreviewBox {
+    Box(Modifier.padding(20.dp)) { CompactInvite("ABC234") }
 }

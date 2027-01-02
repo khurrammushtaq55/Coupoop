@@ -1,5 +1,8 @@
 package com.mmushtaq04.coupoop.presentation.activity
 
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
+import com.google.firebase.Timestamp
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,7 +32,7 @@ fun ActivityScreen(
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.recent_activity), 
-                style = MaterialTheme.typography.headlineMedium.copy(fontSize = 16.sp)
+                style = MaterialTheme.typography.headlineMedium
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -46,4 +49,17 @@ fun ActivityScreen(
 
         item { Spacer(modifier = Modifier.height(32.dp)) }
     }
+}
+
+@ThemePreviews
+@Composable
+private fun HistoryPreview() = PreviewBox {
+    ActivityScreen(
+        logs = listOf(
+            mapOf("displayName" to "Sara", "timestamp" to Timestamp.now(), "bristolType" to 4L, "mood" to "good"),
+            mapOf("displayName" to "Khurram", "timestamp" to Timestamp.now(), "volume" to "huge")
+        ),
+        userId = "me",
+        pairingId = null
+    )
 }

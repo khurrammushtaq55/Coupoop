@@ -1,5 +1,8 @@
 package com.mmushtaq04.coupoop.presentation.common
 
+import com.mmushtaq04.coupoop.R
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,27 +36,12 @@ fun CoupoopTopBar(
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.Bold
         )
         if (onActionClick != null) {
-            Surface(
-                onClick = onActionClick,
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                border = BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                ),
-                modifier = Modifier.size(42.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = actionIcon,
-                        fontSize = 18.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            Sticker(Modifier.size(48.dp, 53.dp), onClick = onActionClick) {
+                Text(text = actionIcon, fontSize = 18.sp)
             }
         }
     }
@@ -94,11 +82,7 @@ fun SuccessOverlay(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(
-                        text = "💩",
-                        fontSize = 76.sp,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
+                    Image(painterResource(R.drawable.ic_mascot), contentDescription = null, modifier = Modifier.size(140.dp))
                     Text(
                         text = message,
                         style = MaterialTheme.typography.headlineSmall,
@@ -111,3 +95,11 @@ fun SuccessOverlay(
         }
     }
 }
+
+@ThemePreviews
+@Composable
+private fun TopBarPreview() = PreviewBox { CoupoopTopBar(title = "Coupoop", onActionClick = {}) }
+
+@ThemePreviews
+@Composable
+private fun SuccessOverlayPreview() = PreviewBox { SuccessOverlay(visible = true, message = "Logged! 💩") }

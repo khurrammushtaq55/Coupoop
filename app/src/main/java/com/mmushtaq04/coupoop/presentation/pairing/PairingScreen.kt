@@ -1,5 +1,15 @@
 package com.mmushtaq04.coupoop.presentation.pairing
 
+import com.mmushtaq04.coupoop.presentation.common.StickerButton
+import com.mmushtaq04.coupoop.presentation.common.Sticker
+import com.mmushtaq04.coupoop.presentation.common.Coral
+import com.mmushtaq04.coupoop.presentation.common.Mint
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
+import com.mmushtaq04.coupoop.R
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalInspectionMode
 import android.content.Intent
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
@@ -29,12 +39,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mmushtaq04.coupoop.R
 import com.mmushtaq04.coupoop.data.firebase.AuthManager
 import com.mmushtaq04.coupoop.data.firebase.PairingManager
 import com.mmushtaq04.coupoop.presentation.common.CoupoopTopBar
 import com.mmushtaq04.coupoop.ui.theme.CoupoopTheme
-import com.mmushtaq04.coupoop.ui.theme.LightChipBg
 import com.mmushtaq04.coupoop.ui.theme.LightCoral
 import com.mmushtaq04.coupoop.ui.theme.LightCoralDark
 import com.mmushtaq04.coupoop.ui.theme.LightTeal
@@ -63,19 +71,6 @@ fun PairingScreen(onPaired: () -> Unit = {}, onSettingsClick: () -> Unit = {}) {
         }
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            Box(modifier = Modifier
-                .size(180.dp)
-                .align(Alignment.TopStart)
-                .offset(x = (-50).dp, y = (-50).dp)
-                .alpha(0.1f)
-                .background(LightCoral, CircleShape))
-            Box(modifier = Modifier
-                .size(180.dp)
-                .align(Alignment.TopEnd)
-                .offset(x = 50.dp, y = (-50).dp)
-                .alpha(0.1f)
-                .background(LightTeal, CircleShape))
-
             // 2. Main Content
             Column(
                 modifier = Modifier
@@ -90,12 +85,7 @@ fun PairingScreen(onPaired: () -> Unit = {}, onSettingsClick: () -> Unit = {}) {
 
                 Spacer(modifier = Modifier.height(40.dp))
 
-                // Hero: 💩💕💩
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("💩", fontSize = 40.sp)
-                    Text("💕", fontSize = 16.sp, modifier = Modifier.padding(horizontal = 4.dp))
-                    Text("💩", fontSize = 40.sp)
-                }
+                Image(painterResource(R.drawable.ic_mascot), contentDescription = null, modifier = Modifier.size(150.dp))
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -103,7 +93,7 @@ fun PairingScreen(onPaired: () -> Unit = {}, onSettingsClick: () -> Unit = {}) {
                 Text(
                     text = stringResource(R.string.find_buddy),
                     style = MaterialTheme.typography.titleLarge,
-                    color = LightCoralDark,
+                    color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center
                 )
 
@@ -225,10 +215,10 @@ fun InvitePanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(24.dp))
-            Button(
+            StickerButton(
+                color = Coral,
                 onClick = onCreateClick,
                 modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape
             ) {
                 Text(stringResource(R.string.create_invite_code), style = MaterialTheme.typography.labelLarge)
             }
@@ -243,11 +233,11 @@ fun InvitePanel(
             
             Spacer(modifier = Modifier.height(24.dp))
             
-            Button(
+            StickerButton(
+                color = Coral,
                 onClick = onContinueClick,
                 modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = LightTeal)
+
             ) {
                 Text(stringResource(R.string.continue_to_coupoop), style = MaterialTheme.typography.labelLarge)
             }
@@ -265,7 +255,7 @@ fun InviteTicket(code: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(LightChipBg)
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .drawBehind {
                 drawRoundRect(
                     color = LightCoral,
@@ -298,14 +288,13 @@ fun InviteTicket(code: String) {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row {
-                OutlinedButton(
+                StickerButton(
                     onClick = { clipboardManager.setText(AnnotatedString(code)) },
-                    shape = CircleShape
                 ) {
                     Text(stringResource(R.string.copy))
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                OutlinedButton(
+                StickerButton(
                     onClick = { 
                         val sendIntent: Intent = Intent().apply {
                             action = Intent.ACTION_SEND
@@ -315,7 +304,6 @@ fun InviteTicket(code: String) {
                         val shareIntent = Intent.createChooser(sendIntent, null)
                         context.startActivity(shareIntent)
                     },
-                    shape = CircleShape
                 ) {
                     Text(stringResource(R.string.share))
                 }
@@ -383,28 +371,37 @@ fun JoinPanel(
             shape = RoundedCornerShape(14.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
-        OutlinedButton(
+        StickerButton(
             onClick = onJoinClick,
             modifier = Modifier.fillMaxWidth(),
-            shape = CircleShape
         ) {
             Text(stringResource(R.string.join_by_code), style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun PairingScreenPreview() {
-    CoupoopTheme {
+    PreviewBox {
         PairingScreen(onPaired = {}, onSettingsClick = {})
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun InviteTicketPreview() {
-    CoupoopTheme {
+    PreviewBox {
         InviteTicket(code = "ABC123")
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun PendingInvitePreview() = PreviewBox {
+    Column(Modifier.padding(20.dp)) {
+        InviteTicket(code = "ABC234")
+        Spacer(Modifier.height(16.dp))
+        JoinPanel(joinCode = "", onCodeChange = {}, onJoinClick = {})
     }
 }

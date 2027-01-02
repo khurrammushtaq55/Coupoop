@@ -1,5 +1,15 @@
 package com.mmushtaq04.coupoop.presentation.auth
 
+import com.mmushtaq04.coupoop.presentation.common.StickerButton
+import com.mmushtaq04.coupoop.presentation.common.Sticker
+import com.mmushtaq04.coupoop.presentation.common.Coral
+import com.mmushtaq04.coupoop.presentation.common.Mint
+import com.mmushtaq04.coupoop.presentation.common.PreviewBox
+import com.mmushtaq04.coupoop.presentation.common.ThemePreviews
+import com.mmushtaq04.coupoop.R
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
@@ -25,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mmushtaq04.coupoop.R
 import com.mmushtaq04.coupoop.data.firebase.AuthManager
 import com.mmushtaq04.coupoop.ui.theme.CoupoopTheme
 import com.mmushtaq04.coupoop.ui.theme.LightCoralDark
@@ -52,14 +62,14 @@ fun NameEntryScreen(initialName: String, onNameSet: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("👋", fontSize = 48.sp)
+        Image(painterResource(R.drawable.ic_mascot), contentDescription = null, modifier = Modifier.size(140.dp))
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = stringResource(R.string.whats_your_name),
             style = MaterialTheme.typography.headlineSmall,
-            color = LightCoralDark,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
 
@@ -88,12 +98,13 @@ fun NameEntryScreen(initialName: String, onNameSet: () -> Unit) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
+        StickerButton(
+                color = Coral,
             onClick = {
                 val trimmed = name.trim()
                 if (trimmed.isEmpty()) {
                     status = nameRequiredMsg
-                    return@Button
+                    return@StickerButton
                 }
                 saving = true
                 AuthManager.updateDisplayName(trimmed) { success, message ->
@@ -107,7 +118,6 @@ fun NameEntryScreen(initialName: String, onNameSet: () -> Unit) {
             },
             enabled = !saving,
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge
         ) {
             Text(
                 stringResource(R.string.continue_button),
@@ -127,10 +137,10 @@ fun NameEntryScreen(initialName: String, onNameSet: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 fun NameEntryScreenPreview() {
-    CoupoopTheme {
+    PreviewBox {
         NameEntryScreen(initialName = "", onNameSet = {})
     }
 }

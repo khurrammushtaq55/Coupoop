@@ -1,68 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="1024"
-    android:viewportHeight="1024">
-
-    <!-- Scale down the entire composition to fit the adaptive icon safe zone -->
-    <group
-        android:scaleX="0.75"
-        android:scaleY="0.65"
-        android:pivotX="532"
-        android:pivotY="532">
-
-        <!-- LEFT CHARACTER -->
-        <group
-            android:translateX="50"
-            android:translateY="200"
-            android:scaleX="0.7"
-            android:scaleY="0.7">
-
-            <path android:pathData="M250 647c-103 0-170-61-170-143 0-58 33-102 85-126-17-18-27-43-27-70 0-58 46-105 104-108-1-58 47-106 106-106 57 0 103 43 106 99 57 3 103 50 103 108 0 28-11 54-28 72 50 25 81 69 81 127 0 82-67 147-170 147z">
-                <aapt:attr name="android:fillColor">
-                    <gradient android:startX="204.8" android:startY="0" android:endX="819.2" android:endY="1024" android:type="linear">
-                        <item android:offset="0" android:color="#9A5B36" />
-                        <item android:offset="1" android:color="#67371F" />
-                    </gradient>
-                </aapt:attr>
-            </path>
-            <path android:pathData="M185 258c24-45 72-65 115-51" android:strokeColor="#C9885D" android:strokeWidth="25" android:strokeLineCap="round" android:fillColor="#00000000" android:strokeAlpha="0.58" />
-            <path android:fillColor="#2D1A18" android:pathData="M259,378 A19,27 0 1,1 259,432 A19,27 0 1,1 259,378 Z" />
-            <path android:fillColor="#2D1A18" android:pathData="M411,378 A19,27 0 1,1 411,432 A19,27 0 1,1 411,378 Z" />
-            <path android:pathData="M285 485c35 31 68 31 102 0" android:strokeColor="#2D1A18" android:strokeWidth="20" android:strokeLineCap="round" android:fillColor="#00000000" />
-            <path android:fillColor="#E9908B" android:fillAlpha="0.72" android:pathData="M213,438 A19,19 0 1,1 213,476 A19,19 0 1,1 213,438 Z" />
-            <path android:fillColor="#E9908B" android:fillAlpha="0.72" android:pathData="M457,438 A19,19 0 1,1 457,476 A19,19 0 1,1 457,438 Z" />
-        </group>
-
-        <!-- RIGHT CHARACTER -->
-        <group
-            android:translateX="500"
-            android:translateY="200"
-            android:scaleX="0.7"
-            android:scaleY="0.7">
-
-            <path android:pathData="M250 647c-103 0-170-61-170-143 0-58 33-102 85-126-17-18-27-43-27-70 0-58 46-105 104-108-1-58 47-106 106-106 57 0 103 43 106 99 57 3 103 50 103 108 0 28-11 54-28 72 50 25 81 69 81 127 0 82-67 147-170 147z">
-                <aapt:attr name="android:fillColor">
-                    <gradient android:startX="204.8" android:startY="0" android:endX="819.2" android:endY="1024" android:type="linear">
-                        <item android:offset="0" android:color="#9A5B36" />
-                        <item android:offset="1" android:color="#67371F" />
-                    </gradient>
-                </aapt:attr>
-            </path>
-            <path android:pathData="M185 258c24-45 72-65 115-51" android:strokeColor="#C9885D" android:strokeWidth="25" android:strokeLineCap="round" android:fillColor="#00000000" android:strokeAlpha="0.58" />
-            <path android:fillColor="#2D1A18" android:pathData="M259,378 A19,27 0 1,1 259,432 A19,27 0 1,1 259,378 Z" />
-            <path android:fillColor="#2D1A18" android:pathData="M411,378 A19,27 0 1,1 411,432 A19,27 0 1,1 411,378 Z" />
-            <path android:pathData="M285 485c35 31 68 31 102 0" android:strokeColor="#2D1A18" android:strokeWidth="20" android:strokeLineCap="round" android:fillColor="#00000000" />
-            <path android:fillColor="#E9908B" android:fillAlpha="0.72" android:pathData="M213,438 A19,19 0 1,1 213,476 A19,19 0 1,1 213,438 Z" />
-            <path android:fillColor="#E9908B" android:fillAlpha="0.72" android:pathData="M457,438 A19,19 0 1,1 457,476 A19,19 0 1,1 457,438 Z" />
-        </group>
-
-        <!-- HEART -->
-        <group android:translateY="80">
-            <path android:pathData="M512 318c-31-54-115-42-115 22 0 59 115 124 115 124s115-65 115-124c0-64-84-76-115-22z" android:fillColor="#89340C" />
-            <path android:pathData="M439 338c12-21 36-29 57-17" android:strokeColor="#FFB2C0" android:strokeWidth="14" android:strokeLineCap="round" android:fillColor="#00000000" android:strokeAlpha="0.8" />
-        </group>
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.4" android:scaleY="0.4" android:translateX="14" android:translateY="14">
+        <path android:pathData="M30,150c0,-25 20,-32 34,-32h72c14,0 34,7 34,32c0,20 -16,30 -34,30H64c-18,0 -34,-10 -34,-30z" android:fillColor="#A8663D" android:strokeColor="#2A1B3D" android:strokeWidth="6" android:strokeLineJoin="round"/>
+        <path android:pathData="M50,118c-4,-28 16,-38 34,-38h34c22,0 36,14 32,38z" android:fillColor="#A8663D" android:strokeColor="#2A1B3D" android:strokeWidth="6" android:strokeLineJoin="round"/>
+        <path android:pathData="M72,80c-2,-24 14,-30 32,-36c8,-3 12,-12 9,-24c26,10 34,38 20,60z" android:fillColor="#A8663D" android:strokeColor="#2A1B3D" android:strokeWidth="6" android:strokeLineJoin="round"/>
+        <path android:pathData="M64,128a14,14 0 1,0 28,0a14,14 0 1,0 -28,0z" android:fillColor="#FFFFFF" android:strokeColor="#2A1B3D" android:strokeWidth="6" android:strokeLineJoin="round"/>
+        <path android:pathData="M108,128a14,14 0 1,0 28,0a14,14 0 1,0 -28,0z" android:fillColor="#FFFFFF" android:strokeColor="#2A1B3D" android:strokeWidth="6" android:strokeLineJoin="round"/>
+        <path android:pathData="M74,130a7,7 0 1,0 14,0a7,7 0 1,0 -14,0z" android:fillColor="#2A1B3D"/>
+        <path android:pathData="M112,130a7,7 0 1,0 14,0a7,7 0 1,0 -14,0z" android:fillColor="#2A1B3D"/>
+        <path android:pathData="M82,154q18,18 36,0z" android:fillColor="#2A1B3D"/>
     </group>
 </vector>

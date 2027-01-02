@@ -142,4 +142,22 @@
     <string name="log_failed">Couldn’t save your log. Try again.</string>
     <string name="log_queued">Saved on this phone. It will sync when you’re online.</string>
     <string name="ad_privacy_choices">Ad privacy choices</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_history">History</string>
+    <string name="log_with_details">Add details</string>
+    <string name="save_log">Save log</string>
+    <string name="recap_title">Our week</string>
+    <string name="recap_count_label">logs together</string>
+    <string name="recap_streak">Sync streak: %1$d 🔥</string>
+    <string name="partner">Partner</string>
+    <string name="you">You</string>
+    <string name="home_both">Both done today 🎉</string>
+    <string name="home_partner_first">%1$s went first. Your move!</string>
+    <string name="home_you_first">You’re ahead. %1$s, your turn!</string>
+    <string name="home_quiet">All quiet so far</string>
+    <string name="home_streak">%1$d day streak</string>
+    <string name="our_week">Share our week (%1$d)</string>
+    <string name="logged_title">Logged! Add details?</string>
+    <string name="skip">Skip</string>
+    <string name="no_log_yet">Nothing yet</string>
 </resources>
