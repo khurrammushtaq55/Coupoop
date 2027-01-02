@@ -309,32 +309,7 @@ fun FeedScreen(
             bottomBar = {
                 Column {
                     AdMobManager.BannerAd()
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ) {
-                        NavigationBarItem(
-                            selected = selectedTab == 0,
-                            onClick = { selectedTab = 0 },
-                            icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                            label = { Text(stringResource(R.string.tab_home)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = LightCoral,
-                                selectedTextColor = LightCoral,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                            )
-                        )
-                        NavigationBarItem(
-                            selected = selectedTab == 1,
-                            onClick = { selectedTab = 1 },
-                            icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-                            label = { Text(stringResource(R.string.tab_history)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = LightCoral,
-                                selectedTextColor = LightCoral,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                            )
-                        )
-                    }
+                    com.mmushtaq04.coupoop.presentation.common.FunNavBar(selected = selectedTab, onSelect = { selectedTab = it })
                 }
             }
         ) { padding ->
